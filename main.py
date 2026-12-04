@@ -11,9 +11,11 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", "9180537800:AAFE0VCxfBhacAiCprvpgQUXZf-g
 CHANNEL_ID = "@kabusxdesh"
 MESSAGE_ID = 65
 
-# Hesap 6 bitiş zamanı (12s 13dk 26sn geri sayım için başlangıç anından itibaren)
-HESAP6_BASLANGIC = datetime.now(timezone(timedelta(hours=3)))
-HESAP6_BITIS = HESAP6_BASLANGIC + timedelta(hours=12, minutes=13, seconds=26)
+TZ_TR = timezone(timedelta(hours=3))
+
+# Hesap 1 için 1g 12s 25dk geri sayım başlangıç ve bitiş zamanı
+HESAP1_BASLANGIC = datetime.now(TZ_TR)
+HESAP1_BITIS = HESAP1_BASLANGIC + timedelta(days=1, hours=12, minutes=25)
 
 
 def format_kalan_sure(bitis_zamani, simdi):
@@ -21,19 +23,29 @@ def format_kalan_sure(bitis_zamani, simdi):
     toplam_sn = int(kalan.total_seconds())
     if toplam_sn <= 0:
         return "Süresi Doldu"
-    saat = toplam_sn // 3600
+    gun = toplam_sn // 86400
+    saat = (toplam_sn % 86400) // 3600
     dakika = (toplam_sn % 3600) // 60
     saniye = toplam_sn % 60
+    if gun > 0:
+        return f"{gun}g {saat}s {dakika}dk {saniye}sn"
     return f"{saat}s {dakika}dk {saniye}sn"
 
 
 def get_message_text():
-    tz_tr = timezone(timedelta(hours=3))
-    now_tr = datetime.now(tz_tr)
+    now_tr = datetime.now(TZ_TR)
     time_str = now_tr.strftime("%d.%m.%Y %H:%M:%S")
-    hesap6_kalan = format_kalan_sure(HESAP6_BITIS, now_tr)
+    hesap1_kalan = format_kalan_sure(HESAP1_BITIS, now_tr)
 
     musait_hesaplar = [
-        "[Hesap 1](https://t.me/kabusxdesh/3)",
-        "[Hesap 2](https://t.me/kabusxdesh/10)",
-        "[Hesap 3](https
+        "[Hesap 3](https://t.me/kabusxdesh/12)",
+        "[Hesap 5](https://t.me/kabusxdesh/19)",
+        "[Hesap 7](https://t.me/kabusxdesh/34)",
+    ]
+
+    mesgul_hesaplar = [
+        "[Hesap 2](https://t.me/kabusxdesh/10) (Gece Paketi)",
+        "[Hesap 4](https://t.me/kabusxdesh/14) (Gece Paketi)",
+        "[Hesap 6](https://t.me/kabusxdesh/22) (Gece Paketi)",
+        "[Hesap 8](https://t.me/kabusxdesh/40) (Gece Paketi)",
+        "[Hesap 9](
