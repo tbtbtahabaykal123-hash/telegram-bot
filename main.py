@@ -52,22 +52,27 @@ def metin_olustur():
     for i in range(1, 10):
         link = LINKS[i]
         if i == 1 and h1_kalan:
-            mesgul.append(f"Hesap 1 ({h1_kalan}) -> {link}")
+            mesgul.append(f"• [Hesap 1]({link}) ({h1_kalan})")
         elif i in GECE_PAKETI:
-            mesgul.append(f"Hesap {i} (Gece Paketi) -> {link}")
+            mesgul.append(f"• [Hesap {i}]({link}) (Gece Paketi)")
         else:
-            musait.append(f"Hesap {i} -> {link}")
+            musait.append(f"• [Hesap {i}]({link})")
 
     m_txt = "\n".join(musait) if musait else "Yok"
     d_txt = "\n".join(mesgul) if mesgul else "Yok"
 
     return (
         "KABUS RENT\n\n"
-        "🟢 Müsait Hesaplar\n"
+        "┌──────────────────────┐\n"
+        "  🟢 Müsait Hesaplar\n"
+        "└──────────────────────┘\n\n"
         f"{m_txt}\n\n"
-        "🔴 Meşgul Hesaplar\n"
+        "┌──────────────────────┐\n"
+        "  🔴 Meşgul Hesaplar\n"
+        "└──────────────────────┘\n\n"
         f"{d_txt}\n\n"
         f"⏱️ Son Güncelleme: {tarih}\n\n"
+        "Hesap isimlerine tıklayarak detaya gidebilirsiniz.\n\n"
         "Hemen kiralamak için:\n"
         "✅ @btkabus"
     )
@@ -79,6 +84,7 @@ def gonder():
         "chat_id": CHAT,
         "message_id": MSG_ID,
         "text": metin_olustur(),
+        "parse_mode": "Markdown",
         "disable_web_page_preview": True,
     }
     data = json.dumps(payload).encode("utf-8")
