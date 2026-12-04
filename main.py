@@ -1,85 +1,134 @@
-import os
 import json
+import os
 import time
-import urllib.request
 import urllib.error
-from datetime import datetime, timezone, timedelta
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 
-BOT_TOKEN = "9180537800:AAFE0VCxfBhacAiCprvpgQUXZf-gbot0LiQ"
-CHANNEL_ID = "@kabusxdesh"
-MESSAGE_ID = 65
-TR_OFFSET = timezone(timedelta(hours=3))
-H1_END = datetime.now(TR_OFFSET) + timedelta(days=1, hours=12, minutes=25)
+TOKEN = "9180537800:AAFE0VCxfBhacAiCprvpgQUXZf-gbot0LiQ"
+CHAT = "@kabusxdesh"
+MSG_ID = 65
+TZ = timezone(timedelta(hours=3))
+END_H1 = datetime.now(TZ) + timedelta(days=1, hours=12, minutes=25)
+
+LINKS = {
+    1: "https://t.me/kabusxdesh/3",
+    2: "https://t.me/kabusxdesh/10",
+    3: "https://t.me/kabusxdesh/12",
+    4: "https://t.me/kabusxdesh/14",
+    5: "https://t.me/kabusxdesh/19",
+    6: "https://t.me/kabusxdesh/22",
+    7: "https://t.me/kabusxdesh/34",
+    8: "https://t.me/kabusxdesh/40",
+    9: "https://t.me/kabusxdesh/49",
+}
+
+GECE_PAKETI = {2, 4, 6, 8, 9}
 
 
-def kalan_metin(bitis, simdi):
-    sn = int((bitis - simdi).total_seconds())
-    if sn <= 0:
-        return "Bitti"
-    g = sn // 86400
-    s = (sn % 86400) // 3600
-    d = (sn % 3600) // 60
-    r = sn % 60
+def kalan(bitis, simdi):
+    sec = int((bitis - simdi).total_seconds())
+    if sec <= 0:
+        return None
+    g = sec // 86400
+    s = (sec % 86400) // 3600
+    d = (sec % 3600) // 60
+    sn = sec % 60
     if g > 0:
-        return f"{g}g {s}s {d}dk {r}sn"
-    return f"{s}s {d}dk {r}sn"
+        return f"{g}g {s}s {d}dk {sn}sn"
+    return f"{s}s {d}dk {sn}sn"
 
 
-def mesaj_hazirla():
-    simdi = datetime.now(TR_OFFSET)
-    saat_str = simdi.strftime("%d.%m.%Y %H:%M:%S")
-    h1_durum = kalan_metin(H1_END, simdi)
+def metin_olustur():
+    simdi = datetime.now(TZ)
+    tarih = simdi.strftime("%d.%m.%Y %H:%M:%S")
+    h1_kalan = kalan(END_H1, simdi)
 
-    musait = [
-        "Hesap 3 -> https://t.me/kabusxdesh/12",
-        "Hesap 5 -> https://t.me/kabusxdesh/19",
-        "Hesap 7 -> https://t.me/kabusxdesh/34",
-    ]
+    musait = []
+    mesgul = []
 
-    mesgul = [
-        "Hesap 2 (Gece Paketi) -> https://t.me/kabusxdesh/10",
-        "Hesap 4 (Gece Paketi) -> https://t.me/kabusxdesh/14",
-        "Hesap 6 (Gece Paketi) -> https://t.me/kabusxdesh/22",
-        "Hesap 8 (Gece Paketi) -> https://t.me/kabusxdesh/40",
-        "Hesap 9 (Gece Paketi) -> https://t.me/kabusxdesh/49",
-    ]
+    for i in range(1, 10):
+        link = LINKS[i]
+        if i == 1 and h1_kalan:
+            mesgul.append(f"Hesap 1 ({h1_kalan}) -> {link}")
+        elif i in GECE_PAKETI:
+            mesgul.append(f"Hesap {i} (Gece Paketi) -> {link}")
+        else:
+            musait.append(f"Hesap {i} -> {link}")
 
-    if h1_durum == "Bitti":
-        musait.append("Hesap 1 -> https://t.me/kabusxdesh/3")
-    else:
-        mesgul.append(f"Hesap 1 ({h1_durum}) -> https://t.me/kabusxdesh/3")
+    m_txt = "\n".join(musait) if musait else "Yok"
+    d_txt = "\n".join(mesgul) if mesgul else "Yok"
 
-    musait.sort()
-    mesgul.sort()
-
-    m_str = "\n".join(musait)
-    d_str = "\n".join(mesgul)
-
-    lines = [
-        "KABUS RENT",
-        "",
-        "🟢 Müsait Hesaplar",
-        m_str if m_str else "Yok",
-        "",
-        "🔴 Meşgul Hesaplar",
-        d_str if d_str else "Yok",
-        "",
-        f"⏱️ Son Güncelleme: {saat_str}",
-        "",
-        "Hemen kiralamak için:",
-        "✅ @btkabus",
-    ]
-    return "\n".join(lines)
+    return (
+        "KABUS RENT\n\n"
+        "🟢 Müsait Hesaplar\n"
+        f"{m_txt}\n\n"
+        "🔴 Meşgul Hesaplar\n"
+        f"{d_txt}\n\n"
+        f"⏱️ Son Güncelleme: {tarih}\n\n"
+        "Hemen kiralamak için:\n"
+        "✅ @btkabus"
+    )
 
 
-def mesaj_guncelle():
-    api_url = f"https://api.telegram.org/bot{BOT_TOKEN}/editMessageText"
-    body_obj = {
-        "chat_id": CHANNEL_ID,
-        "message_id": MESSAGE_ID,
-        "text": mesaj_hazirla(),
+def gonder():
+    url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
+    payload = {
+        "chat_id": CHAT,
+        "message_id": MSG_ID,
+        "text": metin_olustur(),
         "disable_web_page_preview": True,
     }
-    raw_data = json.dumps(body_obj
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            res = json.loads(r.read().decode("utf-8"))
+            print("OK:", res, flush=True)
+            return res
+    except urllib.error.HTTPError as e:
+        err = e.read().decode("utf-8", errors="replace")
+        print("HTTP ERR:", e.code, err, flush=True)
+        return {"ok": False, "code": e.code, "err": err}
+    except Exception as e:
+        print("ERR:", e, flush=True)
+        return {"ok": False, "err": str(e)}
+
+
+def dongu():
+    time.sleep(5)
+    gonder()
+    while True:
+        time.sleep(60)
+        gonder()
+
+
+class ReqHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        res = gonder()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(str(res).encode("utf-8"))
+
+    def log_message(self, fmt, *args):
+        return
+
+
+def main():
+    Thread(target=dongu, daemon=True).start()
+    port = int(os.environ.get("PORT", 10000))
+    srv = HTTPServer(("0.0.0.0", port), ReqHandler)
+    print("PORT:", port, flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
