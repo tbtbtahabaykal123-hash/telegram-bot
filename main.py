@@ -11,7 +11,6 @@ TOKEN = "9180537800:AAFE0VCxfBhacAiCprvpgQUXZf-gbot0LiQ"
 CHAT = "@kabusxdesh"
 MSG_ID = 65
 TZ = timezone(timedelta(hours=3))
-END_H1 = datetime.now(TZ) + timedelta(days=1, hours=12, minutes=25)
 
 LINKS = {
     1: "https://t.me/kabusxdesh/3",
@@ -25,38 +24,13 @@ LINKS = {
     9: "https://t.me/kabusxdesh/49",
 }
 
-GECE_PAKETI = {2, 4, 6, 8, 9}
-
-
-def kalan(bitis, simdi):
-    sec = int((bitis - simdi).total_seconds())
-    if sec <= 0:
-        return None
-    g = sec // 86400
-    s = (sec % 86400) // 3600
-    d = (sec % 3600) // 60
-    sn = sec % 60
-    if g > 0:
-        return f"{g}g {s}s {d}dk {sn}sn"
-    return f"{s}s {d}dk {sn}sn"
-
 
 def metin_olustur():
     simdi = datetime.now(TZ)
     tarih = simdi.strftime("%d.%m.%Y %H:%M:%S")
-    h1_kalan = kalan(END_H1, simdi)
 
-    musait = []
+    musait = [f"• [Hesap {i}]({LINKS[i]})" for i in range(1, 10)]
     mesgul = []
-
-    for i in range(1, 10):
-        link = LINKS[i]
-        if i == 1 and h1_kalan:
-            mesgul.append(f"• [Hesap 1]({link}) ({h1_kalan})")
-        elif i in GECE_PAKETI:
-            mesgul.append(f"• [Hesap {i}]({link}) (Gece Paketi)")
-        else:
-            musait.append(f"• [Hesap {i}]({link})")
 
     m_txt = "\n".join(musait) if musait else "Yok"
     d_txt = "\n".join(mesgul) if mesgul else "Yok"
