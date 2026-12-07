@@ -25,13 +25,22 @@ LINKS = {
     10: "https://t.me/kabusxdesh/104",
 }
 
+GECE_PAKETI = {1, 3, 5, 6, 7, 9, 10}
+
 
 def metin_olustur():
     simdi = datetime.now(TZ)
     tarih = simdi.strftime("%d.%m.%Y %H:%M:%S")
 
-    musait = [f"• [Hesap {i}]({LINKS[i]})" for i in range(1, 11)]
+    musait = []
     mesgul = []
+
+    for i in range(1, 11):
+        link = LINKS[i]
+        if i in GECE_PAKETI:
+            mesgul.append(f"• [Hesap {i}]({link}) (Gece Paketi)")
+        else:
+            musait.append(f"• [Hesap {i}]({link})")
 
     m_txt = "\n".join(musait) if musait else "Yok"
     d_txt = "\n".join(mesgul) if mesgul else "Yok"
