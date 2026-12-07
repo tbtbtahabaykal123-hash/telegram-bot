@@ -9,7 +9,7 @@ from threading import Thread
 
 TOKEN = "9180537800:AAFE0VCxfBhacAiCprvpgQUXZf-gbot0LiQ"
 CHAT = "@kabusxdesh"
-MSG_ID = 65
+MSG_ID = 106
 TZ = timezone(timedelta(hours=3))
 
 LINKS = {
@@ -22,6 +22,7 @@ LINKS = {
     7: "https://t.me/kabusxdesh/34",
     8: "https://t.me/kabusxdesh/40",
     9: "https://t.me/kabusxdesh/49",
+    10: "https://t.me/kabusxdesh/104",
 }
 
 
@@ -29,7 +30,7 @@ def metin_olustur():
     simdi = datetime.now(TZ)
     tarih = simdi.strftime("%d.%m.%Y %H:%M:%S")
 
-    musait = [f"• [Hesap {i}]({LINKS[i]})" for i in range(1, 10)]
+    musait = [f"• [Hesap {i}]({LINKS[i]})" for i in range(1, 11)]
     mesgul = []
 
     m_txt = "\n".join(musait) if musait else "Yok"
