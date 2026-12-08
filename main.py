@@ -53,7 +53,4 @@ def metin_olustur():
         f"{m_txt}\n\n"
         "┌──────────────────────┐\n"
         "  🔴 Meşgul Hesaplar\n"
-        "└──────────────────────┘\n\n"
-        f"{d_txt}\n\n"
-        f"⏱️ Son Güncelleme: {tarih}\n\n"
-        "Hesap isimlerine tıklayarak
+        "└──────────────────────
