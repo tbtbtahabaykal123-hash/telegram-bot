@@ -53,4 +53,72 @@ def metin_olustur():
         f"{m_txt}\n\n"
         "┌──────────────────────┐\n"
         "  🔴 Meşgul Hesaplar\n"
-        "└──────────────────────
+        "└──────────────────────┘\n\n"
+        f"{d_txt}\n\n"
+        f"⏱️ Son Güncelleme: {tarih}\n\n"
+        "Hesaplara hızlı ulaşmak için isimlere tıklayın.\n\n"
+        "Hemen kiralamak için:\n"
+        "✅ @btkabus"
+    )
+
+
+def gonder():
+    url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
+    payload = {
+        "chat_id": CHAT,
+        "message_id": MSG_ID,
+        "text": metin_olustur(),
+        "parse_mode": "Markdown",
+        "disable_web_page_preview": True,
+    }
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            res = json.loads(r.read().decode("utf-8"))
+            print("OK:", res, flush=True)
+            return res
+    except urllib.error.HTTPError as e:
+        err = e.read().decode("utf-8", errors="replace")
+        print("HTTP ERR:", e.code, err, flush=True)
+        return {"ok": False, "code": e.code, "err": err}
+    except Exception as e:
+        print("ERR:", e, flush=True)
+        return {"ok": False, "err": str(e)}
+
+
+def dongu():
+    time.sleep(5)
+    gonder()
+    while True:
+        time.sleep(60)
+        gonder()
+
+
+class ReqHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        res = gonder()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(str(res).encode("utf-8"))
+
+    def log_message(self, fmt, *args):
+        return
+
+
+def main():
+    Thread(target=dongu, daemon=True).start()
+    port = int(os.environ.get("PORT", 10000))
+    srv = HTTPServer(("0.0.0.0", port), ReqHandler)
+    print("PORT:", port, flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
