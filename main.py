@@ -57,16 +57,4 @@ def metin_olustur():
         f"{d_txt}\n\n"
         f"⏱️ Son Güncelleme: {tarih}\n\n"
         "Detay için hesap adına tıklayın.\n\n"
-        "Hemen kiralamak için:\n"
-        "✅ @btkabus"
-    )
-
-
-def gonder():
-    url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
-    payload = {
-        "chat_id": CHAT,
-        "message_id": MSG_ID,
-        "text": metin_olustur(),
-        "parse_mode": "Markdown",
-        "disable_web_page
+        "
