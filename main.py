@@ -1,7 +1,6 @@
 import json
 import os
 import time
-import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -25,30 +24,79 @@ GECE_PAKETI = set()
 
 
 def metin_olustur():
-    simdi = datetime.now(TZ)
-    tarih = simdi.strftime("%d.%m.%Y %H:%M:%S")
-
-    musait = []
-    mesgul = []
-
-    for i in range(1, 7):
-        link = LINKS[i]
-        if i in GECE_PAKETI:
-            mesgul.append(f"• [Hesap {i}]({link}) (Gece Paketi)")
-        else:
-            musait.append(f"• [Hesap {i}]({link})")
-
+    tarih = datetime.now(TZ).strftime("%d.%m.%Y %H:%M:%S")
+    musait = [f"• [Hesap {i}]({LINKS[i]})" for i in range(1, 7) if i not in GECE_PAKETI]
+    mesgul = [f"• [Hesap {i}]({LINKS[i]}) (Gece Paketi)" for i in range(1, 7) if i in GECE_PAKETI]
     m_txt = "\n".join(musait) if musait else "Yok"
     d_txt = "\n".join(mesgul) if mesgul else "Yok"
+    lines = [
+        "KABUS RENT",
+        "┌──────────────────────┐",
+        "  🟢 Müsait Hesaplar",
+        "└──────────────────────┘",
+        m_txt,
+        "┌──────────────────────┐",
+        "  🔴 Meşgul Hesaplar",
+        "└──────────────────────┘",
+        d_txt,
+        f"⏱️ Son Güncelleme: {tarih}",
+        "Detay için hesap adına tıklayın.",
+        "Hemen kiralamak için:",
+        "✅ @btkabus",
+    ]
+    return "\n\n".join(lines)
 
-    return (
-        "KABUS RENT\n\n"
-        "┌──────────────────────┐\n"
-        "  🟢 Müsait Hesaplar\n"
-        "└──────────────────────┘\n\n"
-        f"{m_txt}\n\n"
-        "┌──────────────────────┐\n"
-        "  🔴 Meşgul Hesaplar\n"
-        "└──────────────────────┘\n\n"
-        f"{d_txt}\n\n"
-        f"⏱️ Son Güncelleme: {tarih
+
+def gonder():
+    url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
+    payload = {
+        "chat_id": CHAT,
+        "message_id": MSG_ID,
+        "text": metin_olustur(),
+        "parse_mode": "Markdown",
+        "disable_web_page_preview": True,
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            res = json.loads(r.read().decode("utf-8"))
+            print("OK:", res, flush=True)
+            return res
+    except Exception as e:
+        print("ERR:", e, flush=True)
+        return {"ok": False, "err": str(e)}
+
+
+def dongu():
+    time.sleep(5)
+    gonder()
+    while True:
+        time.sleep(60)
+        gonder()
+
+
+class ReqHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        res = gonder()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(str(res).encode("utf-8"))
+
+    def log_message(self, fmt, *args):
+        return
+
+
+def main():
+    Thread(target=dongu, daemon=True).start()
+    port = int(os.environ.get("PORT", 10000))
+    HTTPServer(("0.0.0.0", port), ReqHandler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
