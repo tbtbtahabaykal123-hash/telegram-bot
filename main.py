@@ -9,23 +9,19 @@ from threading import Thread
 
 TOKEN = "9180537800:AAFE0VCxfBhacAiCprvpgQUXZf-gbot0LiQ"
 CHAT = "@kabusxdesh"
-MSG_ID = 106
+MSG_ID = 122
 TZ = timezone(timedelta(hours=3))
 
 LINKS = {
     1: "https://t.me/kabusxdesh/3",
-    2: "https://t.me/kabusxdesh/10",
-    3: "https://t.me/kabusxdesh/12",
-    4: "https://t.me/kabusxdesh/14",
-    5: "https://t.me/kabusxdesh/19",
-    6: "https://t.me/kabusxdesh/22",
-    7: "https://t.me/kabusxdesh/34",
-    8: "https://t.me/kabusxdesh/40",
-    9: "https://t.me/kabusxdesh/49",
-    10: "https://t.me/kabusxdesh/104",
+    2: "https://t.me/kabusxdesh/12",
+    3: "https://t.me/kabusxdesh/49",
+    4: "https://t.me/kabusxdesh/104",
+    5: "https://t.me/kabusxdesh/118",
+    6: "https://t.me/kabusxdesh/120",
 }
 
-GECE_PAKETI = {1, 3, 5, 6, 7, 8, 9}
+GECE_PAKETI = set()
 
 
 def metin_olustur():
@@ -35,7 +31,7 @@ def metin_olustur():
     musait = []
     mesgul = []
 
-    for i in range(1, 11):
+    for i in range(1, 7):
         link = LINKS[i]
         if i in GECE_PAKETI:
             mesgul.append(f"• [Hesap {i}]({link}) (Gece Paketi)")
@@ -57,4 +53,68 @@ def metin_olustur():
         f"{d_txt}\n\n"
         f"⏱️ Son Güncelleme: {tarih}\n\n"
         "Detay için hesap adına tıklayın.\n\n"
-        "
+        "Hemen kiralamak için:\n"
+        "✅ @btkabus"
+    )
+
+
+def gonder():
+    url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
+    payload = {
+        "chat_id": CHAT,
+        "message_id": MSG_ID,
+        "text": metin_olustur(),
+        "parse_mode": "Markdown",
+        "disable_web_page_preview": True,
+    }
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            res = json.loads(r.read().decode("utf-8"))
+            print("OK:", res, flush=True)
+            return res
+    except urllib.error.HTTPError as e:
+        err = e.read().decode("utf-8", errors="replace")
+        print("HTTP ERR:", e.code, err, flush=True)
+        return {"ok": False, "code": e.code, "err": err}
+    except Exception as e:
+        print("ERR:", e, flush=True)
+        return {"ok": False, "err": str(e)}
+
+
+def dongu():
+    time.sleep(5)
+    gonder()
+    while True:
+        time.sleep(60)
+        gonder()
+
+
+class ReqHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        res = gonder()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(str(res).encode("utf-8"))
+
+    def log_message(self, fmt, *args):
+        return
+
+
+def main():
+    Thread(target=dongu, daemon=True).start()
+    port = int(os.environ.get("PORT", 10000))
+    srv = HTTPServer(("0.0.0.0", port), ReqHandler)
+    print("PORT:", port, flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
