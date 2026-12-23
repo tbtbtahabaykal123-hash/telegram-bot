@@ -31,7 +31,7 @@ def metin_olustur():
     d_txt = "\n".join(mesgul) if mesgul else "Yok"
     parts = [
         "KABUS RENT",
-        "== MUSAİT HESAPLAR ==",
+        "== MUSAIT HESAPLAR ==",
         m_txt,
         "== MESGUL HESAPLAR ==",
         d_txt,
@@ -43,4 +43,10 @@ def metin_olustur():
 
 
 def gonder():
-    
+    url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
+    payload = {
+        "chat_id": CHAT,
+        "message_id": MSG_ID,
+        "text": metin_olustur(),
+        "parse_mode": "Markdown",
+        "disable_web
