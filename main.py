@@ -8,7 +8,7 @@ CHAT = "@kabusxdesh"
 MSG_ID = 125
 TZ = timezone(timedelta(hours=3))
 LINKS = {1:"https://t.me/kabusxdesh/3",2:"https://t.me/kabusxdesh/12",3:"https://t.me/kabusxdesh/49",4:"https://t.me/kabusxdesh/104",5:"https://t.me/kabusxdesh/118",6:"https://t.me/kabusxdesh/120"}
-GECE_PAKETI = {1, 2, 3, 4, 5, 6}
+GECE_PAKETI = set()
 
 def metin():
     t = datetime.now(TZ).strftime("%d.%m.%Y %H:%M:%S")
