@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 
-TOKEN = "9180537800:AAFE0VCxfBhacAiCprvpgQUXZf-gbot0LiQ"
+TOKEN = "9147696617:AAGz676NbYrQNkrxyrJZWTU428y1sV70FEs"
 CHAT = "@kabusxdesh"
 MSG_ID = 125
 TZ = timezone(timedelta(hours=3))
@@ -102,5 +102,4 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     Thread(target=dongu, daemon=True).start()
-    port = int(os.environ.get("PORT", 10000))
-    HTTPServer(("0.0.0.0", port), H).serve_forever()
+    HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), H).serve_forever()
