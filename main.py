@@ -18,7 +18,7 @@ LINKS = {
     5: "https://t.me/kabusxdesh/118",
     6: "https://t.me/kabusxdesh/120",
 }
-GECE_PAKETI = {1, 2, 3, 4, 5, 6}
+GECE_PAKETI = {2, 4, 5, 6}
 SON_TEMIZLIK = None
 
 
