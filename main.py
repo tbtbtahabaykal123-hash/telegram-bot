@@ -19,17 +19,17 @@ LINKS = {
     6: "https://t.me/kabusxdesh/120",
 }
 GECE_PAKETI = {2, 4, 5, 6}
-SON_TEMIZLIK = None
+TEMIZLENDI_GUN = None
 
 
 def gece_paketlerini_kontrol_et(simdi):
-    global GECE_PAKETI, SON_TEMIZLIK
+    global GECE_PAKETI, TEMIZLENDI_GUN
     bugun = simdi.date()
-    if (simdi.hour, simdi.minute) >= (10, 0) and SON_TEMIZLIK != bugun:
+    if simdi.hour == 10 and simdi.minute < 5 and TEMIZLENDI_GUN != bugun:
         if GECE_PAKETI:
             GECE_PAKETI = set()
             print("AUTO RESET 10:00:", bugun, flush=True)
-        SON_TEMIZLIK = bugun
+        TEMIZLENDI_GUN = bugun
 
 
 def metin():
