@@ -45,4 +45,16 @@ def metin():
         if i not in GECE_PAKETI
     ]
     d = [
-        "• [Hesap " + str(i) +
+        "• [Hesap " + str(i) + "](" + LINKS[i] + ") (Gece Paketi)"
+        for i in range(1, 7)
+        if i in GECE_PAKETI
+    ]
+    m_txt = "\n".join(m) if m else "Yok"
+    d_txt = "\n".join(d) if d else "Yok"
+    return (
+        "KABUS RENT\n\n"
+        "┌──────────────────────┐\n"
+        "  🟢 Müsait Hesaplar\n"
+        "└──────────────────────┘\n\n"
+        + m_txt
+        + "\n\
