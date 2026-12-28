@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import traceback
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -34,6 +35,4 @@ def gece_paketlerini_kontrol_et(simdi):
 
 def metin():
     t = datetime.now(TZ)
-    gece_paketlerini_kontrol_et(t)
-    ts = t.strftime("%d.%m.%Y %H:%M:%S")
-    m = ["• [" + "Hesap " + str(i) + "](" + LINKS[i]
+    ge
