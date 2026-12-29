@@ -22,25 +22,41 @@ LINKS = {
     6: "https://t.me/kabusxdesh/120",
 }
 
-GECE_PAKETI = {3, 4, 5, 6}
+GECE_PAKETI = {1, 2, 3, 4, 5, 6}
 EKSTRA_GECE_PAKETI = set()
+
+# Hesap 4 için 365 günlük paket bitiş zamanı (UTC+3)
+PAKET_365_BITIS = {
+    4: datetime.now(TZ) + timedelta(days=365),
+}
 
 TEMIZLENDI_GECE_GUN = None
 TEMIZLENDI_EKSTRA_GUN = None
 SON_SONUC = "init"
 
 
+def aktif_365_hesaplar(simdi):
+    return {
+        hesap_id
+        for hesap_id, bitis in PAKET_365_BITIS.items()
+        if simdi < bitis
+    }
+
+
 def paketleri_kontrol_et(simdi):
     global GECE_PAKETI, EKSTRA_GECE_PAKETI, TEMIZLENDI_GECE_GUN, TEMIZLENDI_EKSTRA_GUN
     bugun = simdi.date()
 
+    # Gece Paketi -> 10:00'da müsait kısmına geçer (365 günlük hesap hariç)
     if (simdi.hour, simdi.minute) >= (10, 0) and TEMIZLENDI_GECE_GUN != bugun:
         if GECE_PAKETI:
             GECE_PAKETI.clear()
             print("AUTO RESET GECE PAKETI 10:00:", bugun, flush=True)
         TEMIZLENDI_GECE_GUN = bugun
 
+    # Ekstra Gece Paketi -> 13:00'da müsait kısmına geçer
     if (simdi.hour, simdi.minute) >= (13, 0) and TEMIZLENDI_EKSTRA_GUN != bugun:
         if EKSTRA_GECE_PAKETI:
             EKSTRA_GECE_PAKETI.clear()
-            print("AUTO RESET EK
+            print("AUTO RESET EKSTRA GECE PAKETI 13:00:", bugun, flush=True)
+        TEMIZLEND
