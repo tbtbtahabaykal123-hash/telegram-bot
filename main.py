@@ -19,11 +19,10 @@ LINKS = {
     4: "https://t.me/kabusxdesh/104",
     5: "https://t.me/kabusxdesh/118",
     6: "https://t.me/kabusxdesh/120",
-    8: "https://t.me/kabusxdesh/0",  # Hesap 8 mesaj linkini buraya yaz
 }
 
 GECE_PAKETI = set()
-EKSTRA_GECE_PAKETI = {8}
+EKSTRA_GECE_PAKETI = {3}
 
 TEMIZLENDI_GECE_GUN = None
 TEMIZLENDI_EKSTRA_GUN = None
@@ -34,8 +33,32 @@ def paketleri_kontrol_et(simdi):
     global GECE_PAKETI, EKSTRA_GECE_PAKETI, TEMIZLENDI_GECE_GUN, TEMIZLENDI_EKSTRA_GUN
     bugun = simdi.date()
 
-    # Gece Paketi -> 10:00'da müsait kısmına geçer
     if (simdi.hour, simdi.minute) >= (10, 0) and TEMIZLENDI_GECE_GUN != bugun:
         if GECE_PAKETI:
             GECE_PAKETI.clear()
-            print("AUTO RESET
+            print("AUTO RESET GECE PAKETI 10:00:", bugun, flush=True)
+        TEMIZLENDI_GECE_GUN = bugun
+
+    if (simdi.hour, simdi.minute) >= (13, 0) and TEMIZLENDI_EKSTRA_GUN != bugun:
+        if EKSTRA_GECE_PAKETI:
+            EKSTRA_GECE_PAKETI.clear()
+            print("AUTO RESET EKSTRA GECE PAKETI 13:00:", bugun, flush=True)
+        TEMIZLENDI_EKSTRA_GUN = bugun
+
+
+def metin():
+    t = datetime.now(TZ)
+    paketleri_kontrol_et(t)
+    ts = t.strftime("%d.%m.%Y %H:%M:%S")
+    sirali_idler = sorted(LINKS.keys())
+
+    m = [
+        f"• [Hesap {i}]({LINKS[i]})"
+        for i in sirali_idler
+        if i not in GECE_PAKETI and i not in EKSTRA_GECE_PAKETI
+    ]
+    d = []
+    for i in sirali_idler:
+        if i in EKSTRA_GECE_PAKETI:
+            d.append(f"• [Hesap {i}]({LINKS[i]}) (Ekstra Gece Paketi)")
+        elif i in GE
