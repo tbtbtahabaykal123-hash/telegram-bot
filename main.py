@@ -19,66 +19,23 @@ LINKS = {
     4: "https://t.me/kabusxdesh/104",
     5: "https://t.me/kabusxdesh/118",
     6: "https://t.me/kabusxdesh/120",
+    8: "https://t.me/kabusxdesh/0",  # Hesap 8 mesaj linkini buraya yaz
 }
+
 GECE_PAKETI = set()
-TEMIZLENDI_GUN = None
+EKSTRA_GECE_PAKETI = {8}
+
+TEMIZLENDI_GECE_GUN = None
+TEMIZLENDI_EKSTRA_GUN = None
 SON_SONUC = "init"
 
 
-def gece_paketlerini_kontrol_et(simdi):
-    global GECE_PAKETI, TEMIZLENDI_GUN
+def paketleri_kontrol_et(simdi):
+    global GECE_PAKETI, EKSTRA_GECE_PAKETI, TEMIZLENDI_GECE_GUN, TEMIZLENDI_EKSTRA_GUN
     bugun = simdi.date()
-    if simdi.hour == 10 and simdi.minute < 5 and TEMIZLENDI_GUN != bugun:
+
+    # Gece Paketi -> 10:00'da müsait kısmına geçer
+    if (simdi.hour, simdi.minute) >= (10, 0) and TEMIZLENDI_GECE_GUN != bugun:
         if GECE_PAKETI:
-            GECE_PAKETI = set()
-            print("AUTO RESET 10:00:", bugun, flush=True)
-        TEMIZLENDI_GUN = bugun
-
-
-def metin():
-    t = datetime.now(TZ)
-    gece_paketlerini_kontrol_et(t)
-    ts = t.strftime("%d.%m.%Y %H:%M:%S")
-    m = [
-        f"• [Hesap {i}]({LINKS[i]})"
-        for i in range(1, 7)
-        if i not in GECE_PAKETI
-    ]
-    d = [
-        f"• [Hesap {i}]({LINKS[i]}) (Gece Paketi)"
-        for i in range(1, 7)
-        if i in GECE_PAKETI
-    ]
-    m_txt = "\n".join(m) if m else "Yok"
-    d_txt = "\n".join(d) if d else "Yok"
-    satirlar = [
-        "KABUS RENT",
-        "",
-        "┌──────────────────────┐",
-        "  🟢 Müsait Hesaplar",
-        "└──────────────────────┘",
-        "",
-        m_txt,
-        "",
-        "┌──────────────────────┐",
-        "  🔴 Meşgul Hesaplar",
-        "└──────────────────────┘",
-        "",
-        d_txt,
-        "",
-        f"⏱️ Son Güncelleme: {ts}",
-        "",
-        "Detay için hesap adına tıklayın.",
-        "",
-        "Hemen kiralamak için:",
-        "✅ @btkabus",
-    ]
-    return "\n".join(satirlar)
-
-
-def gonder():
-    global SON_SONUC
-    api_url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
-    payload = {
-        "chat_id": CHAT,
-        "message_id": MSG_
+            GECE_PAKETI.clear()
+            print("AUTO RESET
