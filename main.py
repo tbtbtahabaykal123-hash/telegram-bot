@@ -21,7 +21,7 @@ LINKS = {
     6: "https://t.me/kabusxdesh/120",
 }
 
-GECE_PAKETI = set()
+GECE_PAKETI = set(1)
 EKSTRA_GECE_PAKETI = {3}
 
 TEMIZLENDI_GECE_GUN = None
