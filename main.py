@@ -20,7 +20,7 @@ LINKS = {
     5: "https://t.me/kabusxdesh/118",
     6: "https://t.me/kabusxdesh/120",
 }
-GECE_PAKETI = {3}
+GECE_PAKETI = {3 - 6}
 TEMIZLENDI_GUN = None
 SON_SONUC = "init"
 
