@@ -52,22 +52,20 @@ def metin():
     ts = t.strftime("%d.%m.%Y %H:%M:%S")
     sirali_idler = sorted(LINKS.keys())
 
-    m = [
-        f"• [Hesap {i}]({LINKS[i]})"
-        for i in sirali_idler
-        if i not in GECE_PAKETI and i not in EKSTRA_GECE_PAKETI
-    ]
+    m = []
     d = []
     for i in sirali_idler:
         if i in EKSTRA_GECE_PAKETI:
             d.append(f"• [Hesap {i}]({LINKS[i]}) (Ekstra Gece Paketi)")
         elif i in GECE_PAKETI:
             d.append(f"• [Hesap {i}]({LINKS[i]}) (Gece Paketi)")
+        else:
+            m.append(f"• [Hesap {i}]({LINKS[i]})")
 
     m_txt = "\n".join(m) if m else "Yok"
     d_txt = "\n".join(d) if d else "Yok"
 
-    satirlar = [
+    return "\n".join([
         "KABUS RENT",
         "",
         "┌──────────────────────┐",
@@ -88,8 +86,7 @@ def metin():
         "",
         "Hemen kiralamak için:",
         "✅ @btkabus",
-    ]
-    return "\n".join(satirlar)
+    ])
 
 
 def gonder():
@@ -103,8 +100,12 @@ def gonder():
         "link_preview_options": {"is_disabled": True},
     }
     body = json.dumps(payload).encode("utf-8")
-    headers = {"Content-Type": "application/json"}
-    req = urllib.request.Request(api_url, data=body, headers=headers, method="POST")
+    req = urllib.request.Request(
+        api_url,
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             res = json.loads(r.read().decode("utf-8"))
@@ -132,8 +133,7 @@ class ReusableHTTPServer(HTTPServer):
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/force":
-            res = gonder()
-            msg = str(res)
+            msg = str(gonder())
         else:
             msg = f"ALIVE {SON_SONUC}"
         self.send_response(200)
