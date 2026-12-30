@@ -29,8 +29,9 @@ PAKET_365_BITIS = {
     4: datetime.now(TZ) + timedelta(days=365),
 }
 
-TEMIZLENDI_GECE_GUN = None
-TEMIZLENDI_EKSTRA_GUN = None
+BUGUN_ILK = datetime.now(TZ).date()
+TEMIZLENDI_GECE_GUN = BUGUN_ILK if datetime.now(TZ).hour >= 10 else None
+TEMIZLENDI_EKSTRA_GUN = BUGUN_ILK if datetime.now(TZ).hour >= 13 else None
 SON_SONUC = "init"
 
 
@@ -64,8 +65,8 @@ def paketleri_kontrol_et(simdi):
 def satir_hazirla(hesap_id, etiket=None):
     link = LINKS[hesap_id]
     if etiket:
-        return "• [Hesap " + str(hesap_id) + "](" + link + ") (" + etiket + ")"
-    return "• [Hesap " + str(hesap_id) + "](" + link + ")"
+        return f"• [Hesap {hesap_id}]({link}) ({etiket})"
+    return f"• [Hesap {hesap_id}]({link})"
 
 
 def metin():
@@ -92,27 +93,31 @@ def metin():
     satirlar = [
         "KABUS RENT",
         "",
-        "=== Müsait Hesaplar ===",
+        "┌──────────────────────┐",
+        "  🟢 Müsait Hesaplar",
+        "└──────────────────────┘",
         "",
         musait_txt,
         "",
-        "=== Meşgul Hesaplar ===",
+        "┌──────────────────────┐",
+        "  🔴 Meşgul Hesaplar",
+        "└──────────────────────┘",
         "",
         mesgul_txt,
         "",
-        "Son Güncelleme: " + ts,
+        f"⏱️ Son Güncelleme: {ts}",
         "",
         "Detay için hesap adına tıklayın.",
         "",
         "Hemen kiralamak için:",
-        "@btkabus",
+        "✅ @btkabus",
     ]
     return "\n".join(satirlar)
 
 
 def gonder():
     global SON_SONUC
-    url = "https://api.telegram.org/bot" + TOKEN + "/editMessageText"
+    url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
     payload = {
         "chat_id": CHAT,
         "message_id": MSG_ID,
@@ -134,7 +139,7 @@ def gonder():
             print("OK:", res, flush=True)
             return res
     except Exception as exc:
-        SON_SONUC = "ERR: " + str(exc)
+        SON_SONUC = f"ERR: {exc}"
         print("ERR:", exc, flush=True)
         return {"ok": False, "err": str(exc)}
 
@@ -158,13 +163,13 @@ class Handler(BaseHTTPRequestHandler):
             body = str(gonder())
         elif self.path == "/debug":
             body = (
-                "GECE=" + str(sorted(GECE_PAKETI))
-                + " EKSTRA=" + str(sorted(EKSTRA_GECE_PAKETI))
-                + " PAKET_365=" + str(sorted(aktif_365_hesaplar(simdi)))
-                + " SON=" + SON_SONUC
+                f"GECE={sorted(GECE_PAKETI)} "
+                f"EKSTRA={sorted(EKSTRA_GECE_PAKETI)} "
+                f"PAKET_365={sorted(aktif_365_hesaplar(simdi))} "
+                f"SON={SON_SONUC}"
             )
         else:
-            body = "ALIVE " + SON_SONUC
+            body = f"ALIVE {SON_SONUC}"
 
         raw = body.encode("utf-8")
         self.send_response(200)
