@@ -89,9 +89,110 @@ def metin():
     musait_txt = "\n".join(musait) if musait else "Yok"
     mesgul_txt = "\n".join(mesgul) if mesgul else "Yok"
 
-    return "\n".join([
+    satirlar = [
         "KABUS RENT",
         "",
-        "┌──────────────────────┐",
-        "  🟢 Müsait Hesaplar",
-        "└
+        "=== Müsait Hesaplar ===",
+        "",
+        musait_txt,
+        "",
+        "=== Meşgul Hesaplar ===",
+        "",
+        mesgul_txt,
+        "",
+        "Son Güncelleme: " + ts,
+        "",
+        "Detay için hesap adına tıklayın.",
+        "",
+        "Hemen kiralamak için:",
+        "@btkabus",
+    ]
+    return "\n".join(satirlar)
+
+
+def gonder():
+    global SON_SONUC
+    url = "https://api.telegram.org/bot" + TOKEN + "/editMessageText"
+    payload = {
+        "chat_id": CHAT,
+        "message_id": MSG_ID,
+        "text": metin(),
+        "parse_mode": "Markdown",
+        "link_preview_options": {"is_disabled": True},
+    }
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+            SON_SONUC = "OK"
+            print("OK:", res, flush=True)
+            return res
+    except Exception as exc:
+        SON_SONUC = "ERR: " + str(exc)
+        print("ERR:", exc, flush=True)
+        return {"ok": False, "err": str(exc)}
+
+
+def dongu():
+    time.sleep(3)
+    gonder()
+    while True:
+        time.sleep(60)
+        gonder()
+
+
+class ReusableHTTPServer(HTTPServer):
+    allow_reuse_address = True
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        simdi = datetime.now(TZ)
+        if self.path == "/force":
+            body = str(gonder())
+        elif self.path == "/debug":
+            body = (
+                "GECE=" + str(sorted(GECE_PAKETI))
+                + " EKSTRA=" + str(sorted(EKSTRA_GECE_PAKETI))
+                + " PAKET_365=" + str(sorted(aktif_365_hesaplar(simdi)))
+                + " SON=" + SON_SONUC
+            )
+        else:
+            body = "ALIVE " + SON_SONUC
+
+        raw = body.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def log_message(self, *args):
+        return
+
+
+def main():
+    raw_port = os.environ.get("PORT", "10000")
+    try:
+        port = int(raw_port)
+    except ValueError:
+        port = 10000
+    print("STARTING ON PORT:", port, "GECE:", sorted(GECE_PAKETI), flush=True)
+    server = ReusableHTTPServer(("0.0.0.0", port), Handler)
+    Thread(target=dongu, daemon=True).start()
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        sys.stderr.write("TRACEBACK:\n" + traceback.format_exc() + "\n")
+        sys.stderr.flush()
+        raise
