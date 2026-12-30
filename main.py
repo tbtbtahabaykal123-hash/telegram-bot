@@ -25,7 +25,6 @@ LINKS = {
 GECE_PAKETI = {1, 2, 3, 5}
 EKSTRA_GECE_PAKETI = set()
 
-# Hesap 4 için 365 günlük paket bitiş zamanı (UTC+3)
 PAKET_365_BITIS = {
     4: datetime.now(TZ) + timedelta(days=365),
 }
@@ -51,4 +50,48 @@ def paketleri_kontrol_et(simdi):
     if (simdi.hour, simdi.minute) >= (10, 0) and TEMIZLENDI_GECE_GUN != bugun:
         if GECE_PAKETI:
             GECE_PAKETI.clear()
-            print("AUTO RESET GECE PAKETI 10:
+            print("AUTO RESET GECE PAKETI 10:00:", bugun, flush=True)
+        TEMIZLENDI_GECE_GUN = bugun
+
+    # Ekstra Gece Paketi -> 13:00'da müsait kısmına geçer
+    if (simdi.hour, simdi.minute) >= (13, 0) and TEMIZLENDI_EKSTRA_GUN != bugun:
+        if EKSTRA_GECE_PAKETI:
+            EKSTRA_GECE_PAKETI.clear()
+            print("AUTO RESET EKSTRA GECE PAKETI 13:00:", bugun, flush=True)
+        TEMIZLENDI_EKSTRA_GUN = bugun
+
+
+def satir_hazirla(hesap_id, etiket=None):
+    link = LINKS[hesap_id]
+    if etiket:
+        return "• [Hesap " + str(hesap_id) + "](" + link + ") (" + etiket + ")"
+    return "• [Hesap " + str(hesap_id) + "](" + link + ")"
+
+
+def metin():
+    simdi = datetime.now(TZ)
+    paketleri_kontrol_et(simdi)
+    ts = simdi.strftime("%d.%m.%Y %H:%M:%S")
+    hesap_365 = aktif_365_hesaplar(simdi)
+
+    musait = []
+    mesgul = []
+    for i in sorted(LINKS.keys()):
+        if i in hesap_365:
+            mesgul.append(satir_hazirla(i, "365 Gün"))
+        elif i in EKSTRA_GECE_PAKETI:
+            mesgul.append(satir_hazirla(i, "Ekstra Gece Paketi"))
+        elif i in GECE_PAKETI:
+            mesgul.append(satir_hazirla(i, "Gece Paketi"))
+        else:
+            musait.append(satir_hazirla(i))
+
+    musait_txt = "\n".join(musait) if musait else "Yok"
+    mesgul_txt = "\n".join(mesgul) if mesgul else "Yok"
+
+    return "\n".join([
+        "KABUS RENT",
+        "",
+        "┌──────────────────────┐",
+        "  🟢 Müsait Hesaplar",
+        "└
