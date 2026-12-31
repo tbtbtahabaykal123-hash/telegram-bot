@@ -26,9 +26,9 @@ GECE_PAKETI = {1, 2, 3, 4, 5, 6}
 EKSTRA_GECE_PAKETI = set()
 PAKET_363_BITIS = {4: datetime.now(TZ) + timedelta(days=363)}
 
-BUGUN_ILK = datetime.now(TZ).date()
-TEMIZLENDI_GECE_GUN = BUGUN_ILK if datetime.now(TZ).hour >= 10 else None
-TEMIZLENDI_EKSTRA_GUN = BUGUN_ILK if datetime.now(TZ).hour >= 13 else None
+_ILK = datetime.now(TZ)
+TEMIZLENDI_GECE_GUN = _ILK.date() if _ILK.hour >= 10 else None
+TEMIZLENDI_EKSTRA_GUN = _ILK.date() if _ILK.hour >= 13 else None
 SON_SONUC = "init"
 
 
@@ -37,4 +37,13 @@ def aktif_363_hesaplar(simdi):
 
 
 def paketleri_kontrol_et(simdi):
-    global GECE_PAKETI, EKSTRA_GECE_PAKETI, TEMIZL
+    global TEMIZLENDI_GECE_GUN, TEMIZLENDI_EKSTRA_GUN
+    bugun = simdi.date()
+
+    if (simdi.hour, simdi.minute) >= (10, 0) and TEMIZLENDI_GECE_GUN != bugun:
+        if GECE_PAKETI:
+            GECE_PAKETI.clear()
+            print("AUTO RESET GECE PAKETI 10:00:", bugun, flush=True)
+        TEMIZLENDI_GECE_GUN = bugun
+
+    if (simdi.hour, sim
