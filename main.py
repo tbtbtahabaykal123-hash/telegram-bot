@@ -35,11 +35,8 @@ def paketleri_kontrol_et(simdi):
     global GECE_PAKETI, EKSTRA_GECE_PAKETI, TEMIZLENDI_GECE_GUN, TEMIZLENDI_EKSTRA_GUN
     bugun = simdi.date()
 
-    # Gece Paketi -> 10:00'da müsait kısmına geçer
     if (simdi.hour, simdi.minute) >= (10, 0) and TEMIZLENDI_GECE_GUN != bugun:
         if GECE_PAKETI:
             GECE_PAKETI.clear()
             print("AUTO RESET GECE PAKETI 10:00:", bugun, flush=True)
-        TEMIZLENDI_GECE_GUN = bugun
-
-    # Ekstra Gece Paketi -> 13:00
+        TEMIZLENDI_GECE_GUN = bug
