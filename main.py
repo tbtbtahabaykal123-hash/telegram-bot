@@ -24,10 +24,7 @@ LINKS = {
 
 GECE_PAKETI = {1, 2, 3, 4, 5, 6}
 EKSTRA_GECE_PAKETI = set()
-
-PAKET_363_BITIS = {
-    4: datetime.now(TZ) + timedelta(days=363),
-}
+PAKET_363_BITIS = {4: datetime.now(TZ) + timedelta(days=363)}
 
 BUGUN_ILK = datetime.now(TZ).date()
 TEMIZLENDI_GECE_GUN = BUGUN_ILK if datetime.now(TZ).hour >= 10 else None
@@ -36,4 +33,8 @@ SON_SONUC = "init"
 
 
 def aktif_363_hesaplar(simdi):
-    
+    return {h for h, b in PAKET_363_BITIS.items() if simdi < b}
+
+
+def paketleri_kontrol_et(simdi):
+    global GECE_PAKETI, EKSTRA_GECE_PAKETI, TEMIZL
