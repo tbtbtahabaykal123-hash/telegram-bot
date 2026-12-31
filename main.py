@@ -22,7 +22,7 @@ LINKS = {
     6: "https://t.me/kabusxdesh/120",
 }
 
-GECE_PAKETI = {1, 2, 3, 4, 5}
+GECE_PAKETI = {1, 5}
 EKSTRA_GECE_PAKETI = set()
 
 PAKET_365_BITIS = {
@@ -48,21 +48,4 @@ def paketleri_kontrol_et(simdi):
     bugun = simdi.date()
 
     # Gece Paketi -> 10:00'da müsait kısmına geçer (365 günlük hesap hariç)
-    if (simdi.hour, simdi.minute) >= (10, 0) and TEMIZLENDI_GECE_GUN != bugun:
-        if GECE_PAKETI:
-            GECE_PAKETI.clear()
-            print("AUTO RESET GECE PAKETI 10:00:", bugun, flush=True)
-        TEMIZLENDI_GECE_GUN = bugun
-
-    # Ekstra Gece Paketi -> 13:00'da müsait kısmına geçer
-    if (simdi.hour, simdi.minute) >= (13, 0) and TEMIZLENDI_EKSTRA_GUN != bugun:
-        if EKSTRA_GECE_PAKETI:
-            EKSTRA_GECE_PAKETI.clear()
-            print("AUTO RESET EKSTRA GECE PAKETI 13:00:", bugun, flush=True)
-        TEMIZLENDI_EKSTRA_GUN = bugun
-
-
-def satir_hazirla(hesap_id, etiket=None):
-    link = LINKS[hesap_id]
-    if etiket:
-        return f"• [Hesap {hesap_id}]({link}) ({etik
+    if (simdi.hour, simdi.minute)
