@@ -1,3 +1,4 @@
+import html
 import json
 import os
 import sys
@@ -55,6 +56,13 @@ def paketleri_kontrol_et(simdi):
         TEMIZLENDI_EKSTRA_GUN = bugun
 
 
+def satir_html(hesap_id, etiket=None):
+    url = html.escape(LINKS[hesap_id], quote=True)
+    if etiket:
+        return f'• <a href="{url}">Hesap {hesap_id}</a> ({html.escape(etiket)})'
+    return f'• <a href="{url}">Hesap {hesap_id}</a>'
+
+
 def metin(ts_override=None):
     simdi = datetime.now(TZ)
     paketleri_kontrol_et(simdi)
@@ -64,37 +72,34 @@ def metin(ts_override=None):
     musait = []
     mesgul = []
     for i in sorted(LINKS.keys()):
-        url = LINKS[i]
         if i in hesap_363:
-            mesgul.append(f"* [Hesap {i}]({url}) (363 Gün)")
+            mesgul.append(satir_html(i, "363 Gün"))
         elif i in EKSTRA_GECE_PAKETI:
-            mesgul.append(f"* [Hesap {i}]({url}) (Ekstra Gece Paketi)")
+            mesgul.append(satir_html(i, "Ekstra Gece Paketi"))
         elif i in GECE_PAKETI:
-            mesgul.append(f"* [Hesap {i}]({url}) (Gece Paketi)")
+            mesgul.append(satir_html(i, "Gece Paketi"))
         else:
-            musait.append(f"* [Hesap {i}]({url})")
+            musait.append(satir_html(i))
 
     musait_txt = "\n".join(musait) if musait else "Yok"
     mesgul_txt = "\n".join(mesgul) if mesgul else "Yok"
 
-    satirlar = [
-        "KABUS RENT",
+    return "\n".join([
+        "<b>KABUS RENT</b>",
         "",
-        "+----------------------+",
-        "  Musait Hesaplar",
-        "+----------------------+",
+        "<pre>┌──────────────────────┐\n  🟢 Müsait Hesaplar\n└──────────────────────┘</pre>",
         musait_txt,
         "",
-        "+----------------------+",
-        "  Mesgul Hesaplar",
-        "+----------------------+",
+        "<pre>┌──────────────────────┐\n  🔴 Meşgul Hesaplar\n└──────────────────────┘</pre>",
         mesgul_txt,
         "",
-        f"Son Guncelleme: {ts}",
-        "Detay icin hesap adina tiklayin.",
-        "Hemen kiralamak icin: @btkabus",
-    ]
-    return "\n".join(satirlar)
+        f"⏱️ Son Güncelleme: {ts}",
+        "",
+        "Detay için hesap adına tıklayın.",
+        "",
+        "Hemen kiralamak için:",
+        "✅ @btkabus",
+    ])
 
 
 def gonder(zorla=False):
@@ -103,7 +108,7 @@ def gonder(zorla=False):
     ts = simdi.strftime("%d.%m.%Y %H:%M:%S")
     icerik = metin(ts_override=ts)
     icerik_karsilastirma = "\n".join(
-        line for line in icerik.splitlines() if not line.startswith("Son Guncelleme:")
+        line for line in icerik.splitlines() if not line.startswith("⏱️ Son Güncelleme:")
     )
 
     if not zorla and icerik_karsilastirma == SON_METIN:
@@ -115,7 +120,7 @@ def gonder(zorla=False):
         "chat_id": CHAT,
         "message_id": MSG_ID,
         "text": icerik,
-        "parse_mode": "Markdown",
+        "parse_mode": "HTML",
         "link_preview_options": {"is_disabled": True},
     }
     data = json.dumps(payload).encode("utf-8")
@@ -168,39 +173,4 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/force":
             body = str(gonder(zorla=True))
         elif self.path == "/debug":
-            body = (
-                f"GECE={sorted(GECE_PAKETI)} "
-                f"EKSTRA={sorted(EKSTRA_GECE_PAKETI)} "
-                f"PAKET_363={sorted(aktif_363_hesaplar(simdi))} "
-                f"SON={SON_SONUC} "
-                f"LAST_OK={SON_BASARILI_TS}"
-            )
-        else:
-            body = f"ALIVE {SON_SONUC} {SON_BASARILI_TS}"
-
-        raw = body.encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "text/plain; charset=utf-8")
-        self.send_header("Content-Length", str(len(raw)))
-        self.end_headers()
-        self.wfile.write(raw)
-
-    def log_message(self, *args):
-        return
-
-
-def main():
-    port = int(os.environ.get("PORT", "10000"))
-    print("STARTING ON PORT:", port, "GECE:", sorted(GECE_PAKETI), flush=True)
-    server = ReusableHTTPServer(("0.0.0.0", port), Handler)
-    Thread(target=dongu, daemon=True).start()
-    server.serve_forever()
-
-
-if __name__ == "__main__":
-    try:
-        main()
-    except Exception:
-        sys.stderr.write("TRACEBACK:\n" + traceback.format_exc() + "\n")
-        sys.stderr.flush()
-        raise
+            body
