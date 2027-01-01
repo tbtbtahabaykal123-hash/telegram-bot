@@ -11,7 +11,7 @@ from threading import Thread
 
 TOKEN = os.environ.get("BOT_TOKEN", "9147696617:AAGz676NbYrQNkrxyrJZWTU428y1sV70FEs")
 CHAT = "@kabusxdesh"
-MSG_ID = 125
+MSG_ID = 168
 TZ = timezone(timedelta(hours=3))
 
 LINKS = {
@@ -20,57 +20,4 @@ LINKS = {
     3: "https://t.me/kabusxdesh/49",
     4: "https://t.me/kabusxdesh/104",
     5: "https://t.me/kabusxdesh/118",
-    6: "https://t.me/kabusxdesh/120",
-}
-
-GECE_PAKETI = {1, 2, 3, 4, 5, 6}
-EKSTRA_GECE_PAKETI = set()
-PAKET_362_BITIS = {4: datetime.now(TZ) + timedelta(days=362)}
-
-_ILK = datetime.now(TZ)
-TEMIZLENDI_GECE_GUN = _ILK.date() if _ILK.hour >= 10 else None
-TEMIZLENDI_EKSTRA_GUN = _ILK.date() if _ILK.hour >= 13 else None
-SON_SONUC = "init"
-SON_METIN = None
-SON_BASARILI_TS = None
-
-KUTU_MUSAIT = "\n".join([
-    "<pre>",
-    "┌──────────────────────┐",
-    "  🟢 Müsait Hesaplar",
-    "└──────────────────────┘",
-    "</pre>",
-])
-
-KUTU_MESGUL = "\n".join([
-    "<pre>",
-    "┌──────────────────────┐",
-    "  🔴 Meşgul Hesaplar",
-    "└──────────────────────┘",
-    "</pre>",
-])
-
-
-def aktif_362_hesaplar(simdi):
-    return {h for h, b in PAKET_362_BITIS.items() if simdi < b}
-
-
-def paketleri_kontrol_et(simdi):
-    global TEMIZLENDI_GECE_GUN, TEMIZLENDI_EKSTRA_GUN
-    bugun = simdi.date()
-
-    if (simdi.hour, simdi.minute) >= (10, 0) and TEMIZLENDI_GECE_GUN != bugun:
-        if GECE_PAKETI:
-            GECE_PAKETI.clear()
-            print("AUTO RESET GECE PAKETI 10:00:", bugun, flush=True)
-        TEMIZLENDI_GECE_GUN = bugun
-
-    if (simdi.hour, simdi.minute) >= (13, 0) and TEMIZLENDI_EKSTRA_GUN != bugun:
-        if EKSTRA_GECE_PAKETI:
-            EKSTRA_GECE_PAKETI.clear()
-            print("AUTO RESET EKSTRA GECE PAKETI 13:00:", bugun, flush=True)
-        TEMIZLENDI_EKSTRA_GUN = bugun
-
-
-def satir_html(hesap_id, etiket=None):
-    url = html
+    6: "
