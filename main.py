@@ -25,7 +25,7 @@ LINKS = {
 
 GECE_PAKETI = {1, 2, 3, 4, 5, 6}
 EKSTRA_GECE_PAKETI = set()
-PAKET_363_BITIS = {4: datetime.now(TZ) + timedelta(days=363)}
+PAKET_362_BITIS = {4: datetime.now(TZ) + timedelta(days=362)}
 
 _ILK = datetime.now(TZ)
 TEMIZLENDI_GECE_GUN = _ILK.date() if _ILK.hour >= 10 else None
@@ -35,20 +35,22 @@ SON_METIN = None
 SON_BASARILI_TS = None
 
 
-def aktif_363_hesaplar(simdi):
-    return {h for h, b in PAKET_363_BITIS.items() if simdi < b}
+def aktif_362_hesaplar(simdi):
+    return {h for h, b in PAKET_362_BITIS.items() if simdi < b}
 
 
 def paketleri_kontrol_et(simdi):
     global TEMIZLENDI_GECE_GUN, TEMIZLENDI_EKSTRA_GUN
     bugun = simdi.date()
 
+    # Gece Paketi -> her gun 10:00'da Musait'e gecer (362 gunluk hesap haric)
     if (simdi.hour, simdi.minute) >= (10, 0) and TEMIZLENDI_GECE_GUN != bugun:
         if GECE_PAKETI:
             GECE_PAKETI.clear()
             print("AUTO RESET GECE PAKETI 10:00:", bugun, flush=True)
         TEMIZLENDI_GECE_GUN = bugun
 
+    # Ekstra Gece Paketi -> her gun 13:00'da Musait'e gecer
     if (simdi.hour, simdi.minute) >= (13, 0) and TEMIZLENDI_EKSTRA_GUN != bugun:
         if EKSTRA_GECE_PAKETI:
             EKSTRA_GECE_PAKETI.clear()
@@ -67,13 +69,13 @@ def metin(ts_override=None):
     simdi = datetime.now(TZ)
     paketleri_kontrol_et(simdi)
     ts = ts_override or simdi.strftime("%d.%m.%Y %H:%M:%S")
-    hesap_363 = aktif_363_hesaplar(simdi)
+    hesap_362 = aktif_362_hesaplar(simdi)
 
     musait = []
     mesgul = []
     for i in sorted(LINKS.keys()):
-        if i in hesap_363:
-            mesgul.append(satir_html(i, "363 Gün"))
+        if i in hesap_362:
+            mesgul.append(satir_html(i, "362 Gün"))
         elif i in EKSTRA_GECE_PAKETI:
             mesgul.append(satir_html(i, "Ekstra Gece Paketi"))
         elif i in GECE_PAKETI:
@@ -85,7 +87,7 @@ def metin(ts_override=None):
     mesgul_txt = "\n".join(mesgul) if mesgul else "Yok"
 
     return "\n".join([
-        "<b>KABUS RENT</b>",
+        "KABUS RENT",
         "",
         "<pre>┌──────────────────────┐\n  🟢 Müsait Hesaplar\n└──────────────────────┘</pre>",
         musait_txt,
@@ -115,62 +117,4 @@ def gonder(zorla=False):
         SON_SONUC = "SKIP_SAME"
         return {"ok": True, "skipped": True}
 
-    url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
-    payload = {
-        "chat_id": CHAT,
-        "message_id": MSG_ID,
-        "text": icerik,
-        "parse_mode": "HTML",
-        "link_preview_options": {"is_disabled": True},
-    }
-    data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=data,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            res = json.loads(resp.read().decode("utf-8"))
-            if res.get("ok"):
-                SON_SONUC = "OK"
-                SON_METIN = icerik_karsilastirma
-                SON_BASARILI_TS = ts
-            else:
-                SON_SONUC = f"API_ERR: {res}"
-            print("EDIT:", SON_SONUC, flush=True)
-            return res
-    except Exception as exc:
-        err_txt = str(exc)
-        if "message is not modified" in err_txt:
-            SON_SONUC = "OK_SAME"
-            SON_METIN = icerik_karsilastirma
-            SON_BASARILI_TS = ts
-            return {"ok": True, "same": True}
-        SON_SONUC = f"ERR: {exc}"
-        print("ERR:", exc, flush=True)
-        return {"ok": False, "err": err_txt}
-
-
-def dongu():
-    time.sleep(3)
-    while True:
-        try:
-            gonder(zorla=False)
-        except Exception as exc:
-            print("LOOP ERR:", exc, flush=True)
-        time.sleep(60)
-
-
-class ReusableHTTPServer(HTTPServer):
-    allow_reuse_address = True
-
-
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        simdi = datetime.now(TZ)
-        if self.path == "/force":
-            body = str(gonder(zorla=True))
-        elif self.path == "/debug":
-            body
+    url = f"
