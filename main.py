@@ -20,4 +20,23 @@ LINKS = {
     3: "https://t.me/kabusxdesh/49",
     4: "https://t.me/kabusxdesh/104",
     5: "https://t.me/kabusxdesh/118",
-    6: "
+    6: "https://t.me/kabusxdesh/120",
+}
+
+GECE_PAKETI = {1, 2, 3, 4, 5, 6}
+EKSTRA_GECE_PAKETI = set()
+PAKET_362_BITIS = {4: datetime.now(TZ) + timedelta(days=362)}
+
+_ILK = datetime.now(TZ)
+TEMIZLENDI_GECE_GUN = _ILK.date() if _ILK.hour >= 10 else None
+TEMIZLENDI_EKSTRA_GUN = _ILK.date() if _ILK.hour >= 13 else None
+SON_SONUC = "init"
+SON_METIN = None
+SON_BASARILI_TS = None
+
+
+def aktif_362_hesaplar(simdi):
+    return {h for h, b in PAKET_362_BITIS.items() if simdi < b}
+
+
+def paketleri_kontrol_et(simdi):
