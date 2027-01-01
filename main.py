@@ -22,7 +22,7 @@ LINKS = {
     6: "https://t.me/kabusxdesh/120",
 }
 
-GECE_PAKETI = {1, 2, 3, 4, 5, 6}
+GECE_PAKETI = {}
 EKSTRA_GECE_PAKETI = set()
 PAKET_363_BITIS = {4: datetime.now(TZ) + timedelta(days=363)}
 
@@ -30,6 +30,8 @@ _ILK = datetime.now(TZ)
 TEMIZLENDI_GECE_GUN = _ILK.date() if _ILK.hour >= 10 else None
 TEMIZLENDI_EKSTRA_GUN = _ILK.date() if _ILK.hour >= 13 else None
 SON_SONUC = "init"
+SON_METIN = None
+SON_BASARILI_TS = None
 
 
 def aktif_363_hesaplar(simdi):
@@ -60,48 +62,13 @@ def satir_hazirla(hesap_id, etiket=None):
     return f"- [Hesap {hesap_id}]({link})"
 
 
-def metin():
+def metin(ts_override=None):
     simdi = datetime.now(TZ)
     paketleri_kontrol_et(simdi)
-    ts = simdi.strftime("%d.%m.%Y %H:%M:%S")
+    ts = ts_override or simdi.strftime("%d.%m.%Y %H:%M:%S")
     hesap_363 = aktif_363_hesaplar(simdi)
 
     musait = []
     mesgul = []
     for i in sorted(LINKS.keys()):
-        if i in hesap_363:
-            mesgul.append(satir_hazirla(i, "363 Gün"))
-        elif i in EKSTRA_GECE_PAKETI:
-            mesgul.append(satir_hazirla(i, "Ekstra Gece Paketi"))
-        elif i in GECE_PAKETI:
-            mesgul.append(satir_hazirla(i, "Gece Paketi"))
-        else:
-            musait.append(satir_hazirla(i))
-
-    musait_txt = "\n".join(musait) if musait else "Yok"
-    mesgul_txt = "\n".join(mesgul) if mesgul else "Yok"
-
-    return "\n".join([
-        "KABUS RENT",
-        "",
-        "MUSAİT HESAPLAR",
-        musait_txt,
-        "",
-        "MESGUL HESAPLAR",
-        mesgul_txt,
-        "",
-        f"Son Guncelleme: {ts}",
-        "Detay icin hesap adina tiklayin.",
-        "Hemen kiralamak icin: @btkabus",
-    ])
-
-
-def gonder():
-    global SON_SONUC
-    url = f"https://api.telegram.org/bot{TOKEN}/editMessageText"
-    payload = {
-        "chat_id": CHAT,
-        "message_id": MSG_ID,
-        "text": metin(),
-        "parse_mode": "Markdown",
-        "link_preview_options": {"is
+        if i in hesap_
