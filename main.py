@@ -34,6 +34,22 @@ SON_SONUC = "init"
 SON_METIN = None
 SON_BASARILI_TS = None
 
+KUTU_MUSAIT = "\n".join([
+    "<pre>",
+    "┌──────────────────────┐",
+    "  🟢 Müsait Hesaplar",
+    "└──────────────────────┘",
+    "</pre>",
+])
+
+KUTU_MESGUL = "\n".join([
+    "<pre>",
+    "┌──────────────────────┐",
+    "  🔴 Meşgul Hesaplar",
+    "└──────────────────────┘",
+    "</pre>",
+])
+
 
 def aktif_362_hesaplar(simdi):
     return {h for h, b in PAKET_362_BITIS.items() if simdi < b}
@@ -52,4 +68,9 @@ def paketleri_kontrol_et(simdi):
     if (simdi.hour, simdi.minute) >= (13, 0) and TEMIZLENDI_EKSTRA_GUN != bugun:
         if EKSTRA_GECE_PAKETI:
             EKSTRA_GECE_PAKETI.clear()
-            print("AUTO RESET EKSTRA GECE PAKETI
+            print("AUTO RESET EKSTRA GECE PAKETI 13:00:", bugun, flush=True)
+        TEMIZLENDI_EKSTRA_GUN = bugun
+
+
+def satir_html(hesap_id, etiket=None):
+    url = html
