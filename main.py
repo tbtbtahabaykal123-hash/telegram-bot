@@ -34,9 +34,11 @@ SON_SONUC = "init"
 SON_METIN = None
 SON_BASARILI_TS = None
 
+YESIL = "\U0001F7E2"
+KIRMIZI = "\U0001F534"
+SAAT = "\u23F1\uFE0F"
+ONAY = "\u2705"
+NOKTA = "\u2022"
 
-def aktif_362_hesaplar(simdi):
-    return {h for h, b in PAKET_362_BITIS.items() if simdi < b}
-
-
-def paketleri_kontrol_et(simdi):
+KUTU_MUSAIT = (
+    "<pre>\u250C\u2500\u2500\u2500\u2500\
