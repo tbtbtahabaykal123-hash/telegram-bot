@@ -20,4 +20,7 @@ LINKS = {
     3: "https://t.me/kabusxdesh/49",
     4: "https://t.me/kabusxdesh/104",
     5: "https://t.me/kabusxdesh/118",
-    6
+    6: "https://t.me/kabusxdesh/120",
+}
+
+GECE_PAKETI = {1, 2, 3, 4, 5,
